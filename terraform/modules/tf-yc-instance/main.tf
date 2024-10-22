@@ -31,5 +31,6 @@ resource "yandex_compute_instance" "vm-1" {
     # или список SSH-ключей для доступа на ВМ
     metadata = {
         ssh-keys = "ubuntu:${file("~/.ssh/id_rsa.pub")}"
+        user-data = "${file("./meta.yml")}"
     }
 }
