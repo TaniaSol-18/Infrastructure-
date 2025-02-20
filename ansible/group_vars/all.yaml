@@ -1,0 +1,15 @@
+- hosts: all
+  vars:
+    answer: 42
+    question: "{{ answer }}"
+    package_name: "имя_пакета"  # Замените на нужное имя пакета
+
+  tasks:
+    - name: Install package {{ package_name }}
+      package:
+        name: "{{ package_name }}"
+- name: Ensure Sausage Store Backend service unit 
+  template:
+    src: sausage-store-backend.service.j2
+    dest: /etc/systemd/system/sausage-store-backend.service
+

@@ -1,0 +1,23 @@
+all:  # Все серверы в нашем inventory, all - обязателен
+  children:  # Дочерние группы для all
+    backend:  # Группа хостов с именем backend
+      hosts:
+        10.66.101.8:
+        dev-backend.example.com:
+      vars:  # Переменные для группы backend
+        backend_version: 0.1.0
+    frontend:  # Группа хостов с именем frontend
+      hosts:
+        10.66.101.7:
+        sausage-frontend.example.com:
+    dev:  # Группа хостов с именем dev
+      hosts:
+        dev-backend.example.com:
+        10.66.101.7:
+    prod:  # Группа хостов с именем prod
+      hosts:
+        10.66.101.8:
+        sausage-frontend.example.com:
+  vars:  # Переменные для всех хостов в inventory
+    ansible_connection: ssh
+
