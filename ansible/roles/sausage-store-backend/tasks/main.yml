@@ -1,0 +1,57 @@
+---
+# Задачи которая делает роле backend
+
+- name: Установка Java
+  ansible.builtin.apt:
+    pkg:
+      - openjdk-17-jre-headless
+      - openjdk-17-jdk
+      - python3-lxml
+    state: present
+    update_cache: true
+
+
+- name: Создание сервисного пользователя
+  ansible.builtin.user:
+    name: "jarservice"
+    create_home: false
+    shell: /sbin/nologin
+
+- name: Create dir
+  ansible.builtin.file:
+    path: /opt/sausage-store/backend/lib/
+    state: directory
+    mode: '0755'
+
+
+- name: Скачивание артефактов бэкенда из Nexus
+  community.general.maven_artifact:
+    repository_url: "https://nexus.praktikum-services.tech/repository/std-ext-011-14-backend"  # Исправленное имя репозитория
+    group_id: "com.yandex.practicum.devops"
+    artifact_id: "sausage-store"
+    version: "{{ backend_maven_version }}"  # Исправленная версия
+    dest: "/opt/sausage-store/backend/lib/sausage-store.jar"
+    username: "{{ nexus_user }}"      # Переменная из vault-файла
+    password: "{{ nexus_password }}"  # Переменная из vault-файла
+    validate_certs: no  # Если используется самоподписанный SSL-сертификат
+
+- name: Change file ownership, group and permissions
+  ansible.builtin.file:
+    path: /opt/sausage-store/backend/lib/sausage-store.jar
+    owner: "{{ backend_service_user }}"
+    group: "{{ backend_service_user }}"
+    mode: '0750'
+
+- name: создание systemd-юнита для сервиса
+  template:
+    src: sausage-store-backend.service.j2
+    dest: /etc/systemd/system/sausage-store-backend.service
+
+- name: Перечитываем конфигурацию systemd
+  systemd:
+    daemon_reload: yes
+
+- name: запуск бэкенда
+  service:
+    name: sausage-store-backend
+    state: started

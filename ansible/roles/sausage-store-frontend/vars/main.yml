@@ -1,0 +1,7 @@
+---
+# Переменные используемые в роли Fromntend
+
+NODEJS_VERSION: "20"
+
+frontend_version: 1.0.1539353
+www_dir: "https://nexus.praktikum-services.tech/repository/std-ext-011-14-frontend"
