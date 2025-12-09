@@ -1,0 +1,11 @@
+[Unit]
+Description=Frontend Service
+After=network.target
+
+[Service]
+ExecStart=http-server /var/www-data/frontend/ -p 80 -a 0.0.0.0 --proxy http://127.0.0.1:8080
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

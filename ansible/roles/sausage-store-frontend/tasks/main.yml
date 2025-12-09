@@ -1,0 +1,55 @@
+---
+- name: Install the nodejs
+  ansible.builtin.apt:
+    pkg:
+      - nodejs
+      - npm
+      - node-http-server
+    state: present
+    update_cache: yes
+
+- name: Создание сервисного пользователя www-data.
+  user:
+    name: "www-data"
+    create_home: no
+    shell: /sbin/nologin
+
+- name: Создание директории /var/www-data с правами 0755 www-data:www-data.
+  ansible.builtin.file:
+    path: /var/www-data
+    state: directory
+    mode: '0755'
+    owner: www-data
+    group: www-data
+
+- name: Загрузка артефактов из Nexus — параметризуйте номера версий.
+  ansible.builtin.get_url:
+        url: "https://nexus.praktikum-services.tech/repository/{{ nexus_repo }}/{{ frontend_version }}/sausage-store-{{ frontend_version }}.tar.gz"
+        dest: "/tmp/sausage-store-{{ frontend_version }}.tar.gz"
+        url_username: "{{ nexus_user }}"
+        url_password: "{{ nexus_password }}"
+        validate_certs: no
+  tags: download
+
+- name: Распаковка фронтенда
+  ansible.builtin.unarchive:
+        src: "/tmp/sausage-store-{{ frontend_version }}.tar.gz"
+        dest: "/var/www-data"
+        remote_src: yes
+        owner: www-data
+        group: www-data
+  tags: extract
+
+- name: Создание systemd-юнита для сервиса.
+  template:
+    src: sausage-store-frontend.service.j2
+    dest: /etc/systemd/system/sausage-store-frontend.service
+
+- name: Перечитываем конфигурацию systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Запуск фронтенда.
+  service:
+    name: sausage-store-frontend
+    state: started

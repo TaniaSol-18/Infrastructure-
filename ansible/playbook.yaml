@@ -1,0 +1,18 @@
+---
+- name: Один плей для запуска backend сервиса сосисочной
+  # Шаблон целевых хостов это группа хостов с именем backend
+  hosts: backend
+  become: true
+  # Список ansible-ролей для backend-серверов
+  roles:
+    - sausage-store-backend
+
+- name: Второй плей для запуска frontend сервиса сосисочной
+  # Шаблон целевых хостов это группа хостов с именем frontend
+  hosts: frontend
+  become: true
+  # Список ansible-ролей для frontend-серверов
+  roles:
+    - sausage-store-frontend
+
+

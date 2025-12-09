@@ -1,0 +1,15 @@
+all:  # Все серверы в нашем inventory, all - обязателен
+  children:  # Дочерние группы для all
+    backend:  # Группа хостов с именем backend
+      hosts:
+        192.168.224.245:
+        # dev-backend.example.com:
+      vars:  # Переменные для группы backend
+        backend_version: 0.1.0
+    frontend:  # Группа хостов с именем frontend
+      hosts:
+        192.168.224.245
+  vars:  # Переменные для всех хостов в inventory
+    ansible_connection: ssh
+    ansible_user: u  # Укажите пользователя для подключения
+    ansible_ssh_private_key_file: ~/.ssh/id_ed25519  # Путь к вашему SSH-ключу
